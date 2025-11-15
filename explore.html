@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PEEKSY - Explore</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Libre Caslon Display', serif;
+      background-color: #f3eeee;
+    }
+
+
+    /* Header */
+    header {
+      background-color: #e7cedb; /* pale pink */
+      display: flex;
+      align-items: center;
+      padding: 15px 40px;
+      position: relative;
+    }
+
+
+    header nav {
+      font-size: 20px;
+      font-family: 'Libre Caslon Display', serif;
+    }
+
+
+   /* ... lines 30-35 ... */
+header h1 {
+  margin: 0 auto;
+  font-size: 26px;
+  font-weight: normal;
+  font-family: 'Libre Caslon Display', serif;
+  letter-spacing: 2px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%); /* <-- 💡 FIXED: 'x' changed to 'X' */
+}
+
+
+   
+
+
+    /* Dropdown styling */
+    .dropdown {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      font-size: 20px;
+      font-family: 'Libre Caslon Display', serif;
+    }
+
+
+    .dropdown span {
+      padding: 8px 14px;
+      background-color: #fff;
+      border-radius: 20px; /* rounded label */
+      transition: background 0.3s ease;
+    }
+
+
+    .dropdown span:hover {
+      background: rgba(0,0,0,0.05);
+    }
+
+
+    .dropdown-content {
+      position: absolute;
+      background-color: #fff;
+      min-width: 200px;
+      box-shadow: 0px 6px 18px rgba(0,0,0,0.15);
+      border-radius: 18px;
+      opacity: 0;
+      transform: translateY(-15px);
+      pointer-events: none;
+      transition: all 0.35s ease;
+      z-index: 10;
+      top: 110%;
+      left: 0;
+    }
+
+
+    .dropdown-content a {
+      color: #333;
+      padding: 12px 20px;
+      text-decoration: none;
+      display: block;
+      border-radius: 12px;
+      transition: background 0.25s ease;
+    }
+
+
+    .dropdown-content a:hover {
+      background-color: #f9f4f6;
+    }
+
+
+    /* Show dropdown on hover with animation */
+    .dropdown:hover .dropdown-content {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+
+    /* Search box */
+    .search-box {
+      margin-left: auto;
+    }
+
+
+    .search-box input {
+      width: 135px;
+      padding: 8px 20px;
+      border: none;
+      outline: none;
+      border-radius: 40px;
+      background: #fff;
+      font-size: 18px;
+      font-family: 'Libre Caslon Display', serif;
+      text-align: center;
+      color: #333;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+
+    .search-box input::placeholder {
+      color: #555;
+      font-size: 18px;
+    }
+
+
+    /* Grid layout */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 40px;
+    }
+
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #fff;
+      box-shadow: 0px 2px 6px rgba(0,0,0,0.1);
+    }
+
+
+    .card img {
+      width: 100%;
+      height: 350px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+
+    .card:hover img {
+      transform: scale(1.05);
+    }
+
+
+    .label {
+      position: absolute;
+      bottom: 15px;
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 16px;
+      font-weight: bold;
+      font-family: 'Libre Caslon Display', serif;
+      z-index: 2;
+    }
+
+
+    /* Hover Description Overlay */
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      font-size: 14px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      border-radius: 8px;
+    }
+
+
+    .card:hover .overlay {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+
+  <header>
+    <div class="dropdown">
+      <span>EXPLORE</span>
+      <div class="dropdown-content">
+        <a href="login.html">Login</a>
+        <a href="shopbyspace.html">Shop by Space</a>
+        <a href="aboutus.html">About Us</a>
+      </div>
+    </div>
+    <h1>PEEKSY</h1>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search" onkeyup="filterCards()">
+    </div>
+  </header>
+
+
+  <section class="grid" id="cardGrid">
+    </section>
+
+
+  <script>
+    // 💡 JSON DATA: This array of objects replaces all the static HTML cards.
+    const allProducts = [
+      {
+        "id": "armchair_velvet",
+        "name": "Velvet Armchair",
+        "image": "armchair1.jpg",
+        "description": "Elegant velvet armchair with soft cushions for modern interiors.",
+        "category": "Furniture"
+      },
+      {
+        "id": "armchair_classic",
+        "name": "Classic Armchair",
+        "image": "armchair2.jpg",
+        "description": "Traditional armchair design that pairs comfort with timeless style.",
+        "category": "Furniture"
+      },
+      {
+        "id": "bathroom_luxury",
+        "name": "Luxury Bathroom",
+        "image": "bathroom.jpg",
+        "description": "Minimalist bathroom setup with clean lines and premium fixtures.",
+        "category": "Room"
+      },
+      {
+        "id": "bedroom_cozy",
+        "name": "Cozy Bedroom",
+        "image": "bedroom.jpg",
+        "description": "Warm and inviting bedroom designed for relaxation and rest.",
+        "category": "Room"
+      },
+      {
+        "id": "bookshelf_wooden",
+        "name": "Wooden Bookshelf",
+        "image": "bookshelf1.jpg",
+        "description": "Sturdy wooden bookshelf perfect for home libraries or studies.",
+        "category": "Storage"
+      },
+      {
+        "id": "bookshelf_modern",
+        "name": "Modern Bookshelf",
+        "image": "bookshelf2.jpg",
+        "description": "Sleek open-style bookshelf to display books and decor.",
+        "category": "Storage"
+      },
+      {
+        "id": "cabinets_storage",
+        "name": "Storage Cabinets",
+        "image": "cabinets1.jpg",
+        "description": "Spacious cabinets designed for organized living spaces.",
+        "category": "Storage"
+      },
+      {
+        "id": "cabinets_minimal",
+        "name": "Minimal Cabinets",
+        "image": "cabinets2.jpg",
+        "description": "Compact cabinets perfect for modern kitchens and foyers.",
+        "category": "Storage"
+      },
+      {
+        "id": "chair_dining",
+        "name": "Dining Chair",
+        "image": "chair1.jpg",
+        "description": "Simple yet stylish dining chair with ergonomic comfort.",
+        "category": "Furniture"
+      },
+      {
+        "id": "chandler_crystal",
+        "name": "Crystal Chandelier",
+        "image": "chandler.jpg",
+        "description": "A statement chandelier to illuminate and elevate interiors.",
+        "category": "Lighting"
+      },
+      {
+        "id": "coffeetable_wood",
+        "name": "Wood Coffee Table",
+        "image": "coffeetable.jpg",
+        "description": "Rustic wooden coffee table for living room essentials.",
+        "category": "Furniture"
+      },
+      {
+        "id": "coffeetable_glass",
+        "name": "Glass Coffee Table",
+        "image": "coffeetable2.jpg",
+        "description": "Modern glass-topped coffee table for a sleek look.",
+        "category": "Furniture"
+      },
+      {
+        "id": "curtains_light",
+        "name": "Light Curtains",
+        "image": "curtains1.jpg",
+        "description": "Sheer curtains allowing soft light into any room.",
+        "category": "Textiles"
+      },
+      {
+        "id": "curtains_heavy",
+        "name": "Heavy Curtains",
+        "image": "curtains2.jpg",
+        "description": "Thick drapes providing privacy and style.",
+        "category": "Textiles"
+      },
+      {
+        "id": "decor_wall",
+        "name": "Wall Decor",
+        "image": "decor1.jpg",
+        "description": "Artistic wall decor pieces for a personalized touch.",
+        "category": "Decor"
+      },
+      {
+        "id": "decor_table",
+        "name": "Table Decor",
+        "image": "decor2.jpg",
+        "description": "Accent pieces for dining and coffee tables.",
+        "category": "Decor"
+      },
+      {
+        "id": "decor_sculptural",
+        "name": "Sculptural Decor",
+        "image": "decor3.jpg",
+        "description": "Unique sculptures to add character to your home.",
+        "category": "Decor"
+      },
+      {
+        "id": "diningroom",
+        "name": "Dining Room",
+        "image": "diningroom.jpg",
+        "description": "Spacious dining setup designed for family gatherings.",
+        "category": "Room"
+      },
+      {
+        "id": "dstable",
+        "name": "Dining Table",
+        "image": "dstable1.jpg",
+        "description": "Solid wood dining table with a timeless finish.",
+        "category": "Furniture"
+      },
+      {
+        "id": "floorlamp_modern",
+        "name": "Modern Floor Lamp",
+        "image": "floorlamp1.jpg",
+        "description": "Tall standing lamp with sleek design for cozy corners.",
+        "category": "Lighting"
+      },
+      {
+        "id": "floorlamp_classic",
+        "name": "Classic Floor Lamp",
+        "image": "floorlamp2.jpg",
+        "description": "Traditional floor lamp with warm lighting tone.",
+        "category": "Lighting"
+      },
+      {
+        "id": "foodtable_round",
+        "name": "Round Table",
+        "image": "foodtable1.jpg",
+        "description": "Round table perfect for meals or centerpiece setups.",
+        "category": "Furniture"
+      },
+      {
+        "id": "foodtable_rect",
+        "name": "Rectangular Table",
+        "image": "foodtable2.jpg",
+        "description": "Spacious rectangular table for dining and workspaces.",
+        "category": "Furniture"
+      },
+      {
+        "id": "foyer_elegant",
+        "name": "Elegant Foyer",
+        "image": "foyer.jpg",
+        "description": "Welcoming foyer with tasteful decor and accents.",
+        "category": "Room"
+      },
+      {
+        "id": "homedec",
+        "name": "Home Decor",
+        "image": "homedec.jpg",
+        "description": "Candles, vases, and accents to enhance home ambiance.",
+        "category": "Decor"
+      },
+      {
+        "id": "kitchen",
+        "name": "Kitchen",
+        "image": "kitchen.jpg",
+        "description": "Stylish kitchen design with modern appliances.",
+        "category": "Room"
+      },
+      {
+        "id": "lamp_bedside",
+        "name": "Bedside Lamp",
+        "image": "lamp1.jpg",
+        "description": "Soft lighting lamp ideal for bedrooms.",
+        "category": "Lighting"
+      },
+      {
+        "id": "lamp_table",
+        "name": "Table Lamp",
+        "image": "lamp2.jpg",
+        "description": "Compact table lamp for desks and side tables.",
+        "category": "Lighting"
+      },
+      {
+        "id": "livingroom",
+        "name": "Living Room",
+        "image": "livingroom.jpg",
+        "description": "Modern living room with cozy furniture and accents.",
+        "category": "Room"
+      },
+      {
+        "id": "mirror_round",
+        "name": "Round Mirror",
+        "image": "mirror1.jpg",
+        "description": "Minimal round mirror for walls or bathrooms.",
+        "category": "Decor"
+      },
+      {
+        "id": "mirror_tall",
+        "name": "Tall Mirror",
+        "image": "mirror2.jpg",
+        "description": "Full-length mirror for bedrooms and closets.",
+        "category": "Decor"
+      },
+      {
+        "id": "nightstand_wood",
+        "name": "Wooden Nightstand",
+        "image": "nightstand1.jpg",
+        "description": "Classic wooden nightstand with storage drawers.",
+        "category": "Furniture"
+      },
+      {
+        "id": "nightstand_modern",
+        "name": "Modern Nightstand",
+        "image": "nightstand2.jpg",
+        "description": "Minimal nightstand with clean and sleek design.",
+        "category": "Furniture"
+      },
+      {
+        "id": "coffeetable_round",
+        "name": "Round Coffee Table",
+        "image": "round-coffee-table.jpg",
+        "description": "Chic round coffee table as a living room centerpiece.",
+        "category": "Furniture"
+      },
+      {
+        "id": "rug_patterned",
+        "name": "Patterned Rug",
+        "image": "rug1.jpg",
+        "description": "Soft patterned rug to add warmth and style.",
+        "category": "Textiles"
+      },
+      {
+        "id": "rug_neutral",
+        "name": "Neutral Rug",
+        "image": "rug2.jpg",
+        "description": "Neutral-toned rug for a calm interior palette.",
+        "category": "Textiles"
+      },
+      {
+        "id": "sofa_velvet",
+        "name": "Velvet Sofa",
+        "image": "sofa1.jpg",
+        "description": "Luxurious velvet sofa designed for comfort.",
+        "category": "Furniture"
+      },
+      {
+        "id": "sofa_sectional",
+        "name": "Sectional Sofa",
+        "image": "sofa2.jpg",
+        "description": "Spacious sectional sofa for family lounging.",
+        "category": "Furniture"
+      },
+      {
+        "id": "tvunit_modern",
+        "name": "TV Unit",
+        "image": "tvunit1.jpg",
+        "description": "Modern TV unit with storage and open shelves.",
+        "category": "Furniture"
+      },
+      {
+        "id": "tvunit_wood",
+        "name": "Wooden TV Stand",
+        "image": "tvunit2.jpg",
+        "description": "Wooden TV stand designed for cozy living rooms.",
+        "category": "Furniture"
+      },
+      {
+        "id": "wallart_abstract",
+        "name": "Abstract Wall Art",
+        "image": "wallart1.jpg",
+        "description": "Colorful abstract art piece for modern walls.",
+        "category": "Decor"
+      },
+      {
+        "id": "wallart_minimal",
+        "name": "Minimal Wall Art",
+        "image": "wallart2.jpg",
+        "description": "Minimalist wall art for subtle home styling.",
+        "category": "Decor"
+      },
+      {
+        "id": "wardrobe",
+        "name": "Wardrobe",
+        "image": "wardrobe2.jpg",
+        "description": "Spacious wardrobe with sleek finishes and storage.",
+        "category": "Storage"
+      }
+    ];
+
+
+    const cardGrid = document.getElementById("cardGrid");
+
+
+   
+    function renderCards(products) {
+      cardGrid.innerHTML = ''; // Clear existing content
+      products.forEach(product => {  // Loop through each product
+        const cardHTML = `
+          <div class="card" data-category="${product.category}">
+            <img src="${product.image}" alt="${product.name}">
+            <div class="label">${product.name}</div>
+            <div class="overlay">${product.description}</div>
+          </div>
+        `;
+        // Insert the generated HTML string into the grid
+        cardGrid.insertAdjacentHTML('beforeend', cardHTML);
+      });
+    }
+
+
+   
+    function filterCards() {
+      const input = document.getElementById("searchInput").value.toLowerCase();
+     
+      // Filter the main JSON array (allProducts)
+      const filteredProducts = allProducts.filter(product => {
+        const name = product.name.toLowerCase();
+        const description = product.description.toLowerCase();
+       
+        // Return true if the name OR the description includes the input text
+        return name.includes(input) || description.includes(input);
+      });
+
+
+      // Render the page with only the filtered results
+      renderCards(filteredProducts);
+    }
+   
+    // INITIAL LOAD: Call the render function to display all products when the page loads
+    window.onload = function() {
+        renderCards(allProducts);
+    };
+
+
+  </script>
+
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+NOTES: 
+
+function(renderCards) - it makes a loop for the elements that we added in the json. In our case, there are 43 items, so the loop goes on for 43 times. After looping, we add the syntax which automatically takes the values according to the key added by us, through the loop. It starts with item 1 and add the key elements accordingly. 
+
+
+For eg: 
+const cardHTML = ` (Before you can use ${...}, you must define your string using backticks ( \` )
+          <div class="card" data-category="${product.category}">
+            <img src="${product.image}" alt="${product.name}">
+            <div class="label">${product.name}</div>
+            <div class="overlay">${product.description}</div>
+          </div>
+
+
+According to our first item, 
+
+
+
+
+
+
+
+
+
+
+window.onload = function() {
+        renderCards(allProducts);
+
+It ensures that the code inside the braces only executes after the browser has finished loading all HTML elements, images, and CSS. This prevents errors by making sure the cardGrid exists before the script tries to put cards into it.

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peeksy</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Libre Caslon Display', serif;
+  background-color: #f3eeee;
+}
+
+header {
+  background-color: #e7cedb; 
+  display: flex;
+  align-items: center;
+  padding: 15px 40px;
+  position: relative;
+}
+
+header h1 {
+  margin: 0 auto;
+  font-size: 26px;
+  font-weight: normal;
+  letter-spacing: 2px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Search box */
+.search-box {
+  margin-left: auto;
+}
+
+.search-box input {
+  width: 135px;
+  padding: 8px 20px;
+  border: none;
+  outline: none;
+  border-radius: 40px;
+  background: #fff;
+  font-size: 18px;
+  text-align: center;
+  color: #333;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.search-box input::placeholder {
+  color: #555;
+  font-size: 18px;
+}
+
+/* Dropdown styling */
+.dropdown {
+  position: relative;
+  display: inline-block;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.dropdown span {
+  padding: 6px 14px;
+  background-color: #fff;
+  border-radius: 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  transition: background 0.3s ease;
+}
+
+.dropdown span:hover {
+  background-color: #f7f2f5;
+}
+
+.dropdown-content {
+  display: block;
+  position: absolute;
+  background-color: #fff;
+  min-width: 180px;
+  box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+  border-radius: 12px;
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: all 0.3s ease;
+  z-index: 1;
+  top: 120%;
+  left: 0;
+}
+
+.dropdown-content a {
+  color: black;
+  padding: 12px 18px;
+  text-decoration: none;
+  display: block;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.dropdown-content a:hover {
+  background-color: #f1f1f1;
+}
+
+.dropdown:hover .dropdown-content {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* Grid layout */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 40px;
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.card img {
+  width: 350px;
+  height: 400px;
+  object-fit: cover;
+  display: block;
+  border-radius: 8px;
+  margin: 0 auto;
+}
+
+.label {
+  position: absolute;
+  bottom: 15px;
+  left: 70%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: bold;
+  z-index: 2;
+}
+
+/* Overlay */
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 350px;
+  height: 400px;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  border-radius: 8px;
+}
+
+.card:hover .overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.overlay a div {
+  text-decoration: none;
+  font-size: 18px;
+  color: #fff;
+  background: rgba(0,0,0,0.4);
+  padding: 6px 14px;
+  border-radius: 20px;
+  text-align: center;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="dropdown">
+    <span>SHOP BY SPACE</span>
+    <div class="dropdown-content">
+      <a href="explore.html">Explore</a>
+      <a href="login.html">Login</a>
+      <a href="aboutus.html">About Us</a>
+    </div>
+  </div>
+  <h1>PEEKSY</h1>
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search" onkeyup="filterCards()">
+  </div>
+</header>
+
+<section class="grid" id="cardGrid"></section>
+
+<script>
+// JSON-style category data, shared with item.html
+const data = {
+  "Bedroom": ["Beds", "Lamps", "Side Tables", "Wardrobes", "Rugs"],
+  "Living Room": ["Sofas", "Coffee Tables", "TV Units", "Bookshelves", "Armchairs"],
+  "Bathroom": ["Mirrors", "Sinks", "Cabinets", "Showers", "Bath Mats"],
+  "Kitchen": ["Cabinets", "Cookware", "Appliances", "Countertops", "Bar Stools"],
+  "Home Decor": ["Vases", "Wall Art", "Candles", "Throws", "Plants"],
+  "Dining Room": ["Dining Tables", "Chairs", "Buffets", "Lighting", "Tableware"]
+};
+
+// Card image mapping
+const images = {
+  "Bedroom": "bedroom.jpg",
+  "Living Room": "livingroom.jpg",
+  "Bathroom": "bathroom.jpg",
+  "Kitchen": "kitchen.jpg",
+  "Home Decor": "homedec.jpg",
+  "Dining Room": "diningroom.jpg"
+};
+
+// Generate category cards dynamically
+const grid = document.getElementById('cardGrid');
+
+Object.keys(data).forEach(category => {
+  const card = document.createElement('div');
+  card.classList.add('card');
+
+const items = data[category]
+  .map(item => `<a href="item.html?category=${encodeURIComponent(category)}&item=${encodeURIComponent(item)}"><div>${item}</div></a>`)
+  .join('');
+
+  card.innerHTML = `
+    <img src="${images[category]}" alt="${category}">
+    <div class="label">${category}</div>
+    <div class="overlay">${items}</div>
+  `;
+
+  grid.appendChild(card);
+});
+
+function filterCards() {
+  const input = document.getElementById('searchInput').value.toLowerCase();
+  const cards = document.querySelectorAll('.card');
+  cards.forEach(card => {
+    const label = card.querySelector('.label').innerText.toLowerCase();
+    card.style.display = label.includes(input) ? '' : 'none';
+  });
+}
+</script>
+
+</body>
+</html>

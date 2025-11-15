@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Item</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&display=swap" rel="stylesheet">
+<style>
+body {
+  margin: 0;
+  font-family: 'Libre Caslon Display', serif;
+  background: linear-gradient(135deg, #f3eeee 0%, #e7d7de 100%);
+}
+
+
+header {
+  background: linear-gradient(135deg, #e7cedb 0%, #f7e6ef 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  border-bottom: 1px solid rgba(255,255,255,0.3);
+  position: relative;
+}
+
+header h1 {
+  font-size: 28px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #4b2e3b;
+  margin: 0;
+}
+
+/* Back button - shimmer + lighter tone */
+.back-button {
+  position: absolute;
+  left: 20px;
+  background: linear-gradient(135deg, rgba(247, 201, 208, 0.8), rgba(246, 234, 236, 0.7));
+  color: #3d2a35;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 600;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: all 0.4s ease;
+  overflow: hidden;
+}
+
+.back-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, rgba(255,255,255,0.6), rgba(255,255,255,0));
+  transform: skewX(-25deg);
+  transition: all 0.5s ease;
+}
+.back-button:hover::before {
+  left: 125%;
+}
+.back-button:hover {
+  background: linear-gradient(135deg, rgba(255, 220, 230, 0.9), rgba(250, 240, 245, 0.8));
+  color: #2a1b22;
+  transform: scale(1.05);
+}
+
+/* Filter buttons */
+#filterBar {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+#filterBar button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 20px;
+  background: #4b2e3b;
+  color: #fff;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+#filterBar button:hover {
+  background: #6a3d52;
+  transform: scale(1.05);
+}
+
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 40px;
+  padding: 40px 80px;
+  justify-items: center;
+}
+
+
+.card {
+  position: relative;
+  width: 100%;
+  background: #ffffffcc;
+  border-radius: 20px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+  transition: all 0.4s ease;
+  overflow: hidden;
+  text-align: center;
+  cursor: pointer;
+}
+.card:hover {
+  transform: translateY(-10px) scale(1.03);
+  box-shadow: 0 25px 50px rgba(0,0,0,0.12);
+}
+
+.card img {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+  border-radius: 18px;
+  transition: all 0.4s ease;
+  opacity: 0;
+  transform: scale(1.02);
+}
+.card img.loaded {
+  opacity: 1;
+  transform: scale(1);
+}
+.card:hover img {
+  transform: scale(1.05);
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 40px;
+  width: 100%;
+  background: linear-gradient(to top, rgba(243, 240, 240, 0.7), transparent);
+}
+
+.card .desc {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 12px;
+  background: rgba(0,0,0,0.55);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  border-radius: 0 0 20px 20px;
+}
+.card:hover .desc {
+  opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="back-button" onclick="goBack()">← Back to Shop by Space</button>
+  <h1 id="itemTitle">ITEMS</h1>
+</header>
+
+<div id="filterBar"></div>
+<section class="grid" id="itemGrid"></section>
+
+<script>
+function goBack() {
+  window.location.href = "shopbyspace.html";
+}
+
+const grid = document.getElementById('itemGrid');
+const filterBar = document.getElementById('filterBar');
+const itemTitle = document.getElementById('itemTitle');
+
+fetch('data.json')
+  .then(res => res.json())
+  .then(data => {
+    Object.keys(data).forEach(cat => {
+      const btn = document.createElement('button');
+      btn.innerText = cat;
+      btn.onclick = () => showCategory(cat, data);
+      filterBar.appendChild(btn);
+    });
+    showCategory(Object.keys(data)[0], data);
+  });
+
+function showCategory(cat, data) {
+  itemTitle.innerText = cat;
+  grid.innerHTML = "";
+  if (data[cat] && data[cat].length > 0) {
+    data[cat].forEach(src => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = cat;
+      img.onload = () => img.classList.add('loaded');
+      card.appendChild(img);
+
+      const desc = document.createElement('div');
+      desc.className = 'desc';
+      desc.innerText = "Required space: 200x150 cm";
+      card.appendChild(desc);
+
+      grid.appendChild(card);
+    });
+  } else {
+    grid.innerHTML = "<p style='text-align:center; font-size:20px; color:#4b2e3b;'>No images found.</p>";
+  }
+}
+</script>
+</body>
+</html>

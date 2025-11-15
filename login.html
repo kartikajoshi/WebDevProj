@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Peeksy Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    font-family: 'Playfair Display', serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: url("loginpic2.webp") no-repeat center center/cover;
+  }
+
+  .login-container {
+    background: rgba(128, 128, 128, 0.55);
+    padding: 50px 60px;
+    border-radius: 12px;
+    width: 70%;
+    max-width: 430px;
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .login-container h1 {
+    margin-top: 0px;
+    margin-bottom: 18px;
+    font-size: 2.3em;
+    color: rgb(235, 229, 229);
+    text-transform: uppercase;
+    font-family: 'Playfair Display', serif;
+    letter-spacing: 2px;
+  }
+
+  .login-container p {
+    margin: 8px 0 20px 0;
+    font-size: 1em;
+    color: rgb(244, 241, 241);
+    font-family: 'Playfair Display', serif;
+  }
+
+  .input-box {
+    width: 80%;
+    padding: 12px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.9);
+    outline: none;
+    font-size: 1em;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .login-btn {
+    width: 60%;
+    padding: 9px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #ff7eb9, #ffe6f0, #ff66a3);
+    background-size: 200%;
+    color: black;
+    font-size: 0.95em;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: 0.3s;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .login-btn:hover {
+    animation: shine 1.5s linear infinite;
+  }
+
+  @keyframes shine {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .login-links {
+    margin-top: 15px;
+    font-size: 0.9em;
+    color: rgb(250, 246, 246);
+    cursor: pointer;
+    font-family: 'Playfair Display', serif;
+  }
+</style>
+</head>
+<body>
+  <div class="login-container">
+    <h1>PEEKSY</h1>
+    <p>Discover stories for your place</p>
+    <input type="text" placeholder="Username" class="input-box">
+    <input type="password" placeholder="Password" class="input-box">
+    
+    
+    <button class="login-btn" onclick="window.location.href='explore.html'">Login</button>
+    
+    <div class="login-links">Login | Signup</div>
+  </div>
+</body>
+</html>
